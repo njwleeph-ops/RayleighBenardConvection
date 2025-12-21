@@ -117,24 +117,37 @@ depend:
 .PHONY : depend
 
 #=============================================================================
-# Target rules for targets named simulator
+# Target rules for targets named simulate
 
 # Build rule for target.
-simulator: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 simulator
-.PHONY : simulator
+simulate: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 simulate
+.PHONY : simulate
 
 # fast build rule for target.
-simulator/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/build
-.PHONY : simulator/fast
+simulate/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/build
+.PHONY : simulate/fast
+
+#=============================================================================
+# Target rules for targets named test
+
+# Build rule for target.
+test: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test
+.PHONY : test
+
+# fast build rule for target.
+test/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/build
+.PHONY : test/fast
 
 src/LBMSolver.o: src/LBMSolver.cpp.o
 .PHONY : src/LBMSolver.o
 
 # target to build an object file
 src/LBMSolver.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/src/LBMSolver.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/LBMSolver.cpp.o
 .PHONY : src/LBMSolver.cpp.o
 
 src/LBMSolver.i: src/LBMSolver.cpp.i
@@ -142,7 +155,7 @@ src/LBMSolver.i: src/LBMSolver.cpp.i
 
 # target to preprocess a source file
 src/LBMSolver.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/src/LBMSolver.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/LBMSolver.cpp.i
 .PHONY : src/LBMSolver.cpp.i
 
 src/LBMSolver.s: src/LBMSolver.cpp.s
@@ -150,7 +163,7 @@ src/LBMSolver.s: src/LBMSolver.cpp.s
 
 # target to generate assembly for a file
 src/LBMSolver.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/src/LBMSolver.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/LBMSolver.cpp.s
 .PHONY : src/LBMSolver.cpp.s
 
 src/main.o: src/main.cpp.o
@@ -158,7 +171,7 @@ src/main.o: src/main.cpp.o
 
 # target to build an object file
 src/main.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/src/main.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/main.cpp.o
 .PHONY : src/main.cpp.o
 
 src/main.i: src/main.cpp.i
@@ -166,7 +179,7 @@ src/main.i: src/main.cpp.i
 
 # target to preprocess a source file
 src/main.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/src/main.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/main.cpp.i
 .PHONY : src/main.cpp.i
 
 src/main.s: src/main.cpp.s
@@ -174,8 +187,32 @@ src/main.s: src/main.cpp.s
 
 # target to generate assembly for a file
 src/main.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulator.dir/build.make CMakeFiles/simulator.dir/src/main.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
+
+src/turbulent_test.o: src/turbulent_test.cpp.o
+.PHONY : src/turbulent_test.o
+
+# target to build an object file
+src/turbulent_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/src/turbulent_test.cpp.o
+.PHONY : src/turbulent_test.cpp.o
+
+src/turbulent_test.i: src/turbulent_test.cpp.i
+.PHONY : src/turbulent_test.i
+
+# target to preprocess a source file
+src/turbulent_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/src/turbulent_test.cpp.i
+.PHONY : src/turbulent_test.cpp.i
+
+src/turbulent_test.s: src/turbulent_test.cpp.s
+.PHONY : src/turbulent_test.s
+
+# target to generate assembly for a file
+src/turbulent_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/src/turbulent_test.cpp.s
+.PHONY : src/turbulent_test.cpp.s
 
 # Help Target
 help:
@@ -185,13 +222,17 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
-	@echo "... simulator"
+	@echo "... simulate"
+	@echo "... test"
 	@echo "... src/LBMSolver.o"
 	@echo "... src/LBMSolver.i"
 	@echo "... src/LBMSolver.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
+	@echo "... src/turbulent_test.o"
+	@echo "... src/turbulent_test.i"
+	@echo "... src/turbulent_test.s"
 .PHONY : help
 
 

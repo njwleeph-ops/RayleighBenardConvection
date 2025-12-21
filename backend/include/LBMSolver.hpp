@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cmath>
 #include <algorithm>
+#include <deque>
 
 /**
  * D2Q9 Lattice Boltzmann solver for Rayleigh Benard convection with LES
@@ -41,6 +42,12 @@ public:
    */
   void step();
 
+  /**
+   * Compute Nusselt's number for validation
+   */
+  double computeInstantNusselt() const;
+  double getTimeAveragedNusselt() const;
+
   /** 
    * Getters
    */
@@ -48,11 +55,14 @@ public:
   const std::vector<double>& getVelocityX() const { return ux; }
   const std::vector<double>& getVelocityY() const { return uy; }
   const std::vector<double>& getVorticity() const { return vorticity; }
+  
 
   /** 
    * Get current time
    */
   int getCurrentStep() const { return current_step; }
+
+  std::vector<double> computeEnergySpectrum();
 
 private:
   // Parameters
@@ -107,6 +117,10 @@ private:
    void stream();                       // stream step
    void applyBoundaryConditions();
    void computeVorticity();
+
+   // Time-averaged Nu tracking
+  std::deque<double> Nu_history;
+  static constexpr int Nu_window = 100; // Average over last 100 steps
 };
 
 #endif // LBMSOLVER_HPP

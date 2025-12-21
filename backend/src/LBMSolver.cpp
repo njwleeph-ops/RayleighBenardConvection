@@ -3,32 +3,30 @@
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
+#include <complex>
+#include <cmath>
+
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 LBMSolver::LBMSolver(const Parameters& p)
   : params(p), current_step(0) {
 
-    // D2Q9 lattic vectors
-    // Direction 0: at rest
-    // directions 1-4: cardinal directions
-    // directions 5-8: diagonal directions
-    ex[0] = 0; ey[0] = 0;   // rest
+    ex[0] = 0; ey[0] = 0;
+    ex[1] = 1; ey[1] = 0;
+    ex[2] = -1; ey[2] = 0;
+    ex[3] = 0; ey[3] = 1;
+    ex[4] = 0; ey[4] = -1;
+    ex[5] = 1; ey[5] = 1;
+    ex[6] = -1; ey[6] = 1;
+    ex[7] = -1; ey[7] = -1;
+    ex[8] = 1; ey[8] = -1;
 
-    ex[1] = 1; ey[1] = 0;   // right / east
-    ex[2] = -1; ey[2] = 0;  // left / west
-    ex[3] = 0; ey[3] = 1;   // up / north
-    ex[4] = 0; ey[4] = -1;  // down / south
+    w[0] = 4.0 / 9.0;
+    w[1] = w[2] = w[3] = w[4] = 1.0 / 9.0;
+    w[5] = w[6] = w[7] = w[8] = 1.0 / 36.0;
 
-    ex[5] = 1; ey[5] = 1;   // up and right / northeast
-    ex[6] = -1; ey[6] = 1;   // up and left / northwest
-    ex[7] = -1; ey[7] = -1; // down and left / southwest
-    ex[8] = 1; ey[8] = -1;  // down and right / southeast
-
-    // D2Q9 Weights
-    w[0] = 4.0 / 9.0;       // rest
-    w[1] = w[2] = w[3] = w[4] = 1.0 / 9.0; // cardinal
-    w[5] = w[6] = w[7] = w[8] = 1.0 / 36.0;  // diagonal
-
-    // Allocate memory
     int total_size = params.Nx * params.Ny;
     int dist_size = Q * total_size;
 
@@ -49,29 +47,24 @@ LBMSolver::LBMSolver(const Parameters& p)
     std::cout << "LBM Solver initialized: Grid = " << params.Nx << "x" << params.Ny << std::endl;
 }
 
-
-
 void LBMSolver::initialize() {
-  // Initialize with random temprature perturbs
   std::srand(static_cast<unsigned>(std::time(nullptr)));
   
   for (int x = 0; x < params.Nx ; x++) {
     for (int y = 0; y < params.Ny; y++) {
       int index = idx(x,y);
 
-      // linear temp profile
       double y_frac = (double)y / (double)(params.Ny - 1);
       T[index] = params.T_hot + (params.T_cold - params.T_hot) * y_frac;
 
-      double perturbation = 0.01 * (params.T_hot - params.T_cold) * ((double)std::rand() / RAND_MAX - 0.5);
+      double perturbation = 0.01 * (params.T_hot - params.T_cold) * 
+                           ((double)std::rand() / RAND_MAX - 0.5);
       T[index] += perturbation;
 
-      // Initialize velocity to zero
       ux[index] = 0.0;
       uy[index] = 0.0;
       rho[index] = 1.0;
 
-      // Initialize distributions
       for (int i = 0; i < Q; i++) {
         f[fidx(i, x, y)] = computeFeq(i, rho[index], ux[index], uy[index]);
         g[fidx(i, x, y)] = computeGeq(i, T[index], ux[index], uy[index]);
@@ -98,6 +91,7 @@ double LBMSolver::computeGeq(int i, double T_local, double ux_local, double uy_l
 }
 
 void LBMSolver::computeMacroscopic() {
+  #pragma omp parallel for collapse(2)
   for (int x = 0; x < params.Nx; x++) {
     for (int y = 0; y < params.Ny; y++) {
       int index = idx(x, y);
@@ -128,15 +122,13 @@ void LBMSolver::computeMacroscopic() {
       }
 
       double vel_mag = std::sqrt(ux[index] * ux[index] + uy[index] * uy[index]);
-      if (vel_mag > 0.3) {
-        ux[index] *= 0.3 / vel_mag;
-        uy[index] *= 0.3 / vel_mag;
+      if (vel_mag > params.max_velocity) {
+        ux[index] *= params.max_velocity / vel_mag;
+        uy[index] *= params.max_velocity / vel_mag;
       }
 
-      
       T[index] = T_sum;
 
-      // CLAMP
       if (T[index] < 0.0) T[index] = 0.0;
       if (T[index] > 1.0) T[index] = 1.0;
     }
@@ -144,8 +136,9 @@ void LBMSolver::computeMacroscopic() {
 }
 
 void LBMSolver::computeSmagorinskyModel() {
-  for (int x = 1; x < params.Nx; x++) {
-    for (int y = 1; y < params.Ny; y++) {
+  #pragma omp parallel for collapse(2)
+  for (int x = 1; x < params.Nx - 1; x++) {
+    for (int y = 1; y < params.Ny - 1; y++) {
       int index = idx(x, y);
 
       double S_xx = 0.0;
@@ -164,7 +157,6 @@ void LBMSolver::computeSmagorinskyModel() {
       }
 
       double S_mag = std::sqrt(2.0 * (S_xx*S_xx + 2.0 * S_xy*S_xy + S_yy*S_yy));
-
       nu_t[index] = params.Cs * params.Delta * params.Cs * params.Delta * S_mag;
 
       double nu_total = params.nu + nu_t[index];
@@ -175,25 +167,31 @@ void LBMSolver::computeSmagorinskyModel() {
       }
     }
   }
+
+  for (int y = 0; y < params.Ny; y++) {
+    tau_eff[idx(0, y)] = tau_eff[idx(1, y)];
+    tau_eff[idx(params.Nx - 1, y)] = tau_eff[idx(params.Nx - 2, y)];
+  }
+  for (int x = 0; x < params.Nx; x++) {
+    tau_eff[idx(x, 0)] = tau_eff[idx(x, 1)];
+    tau_eff[idx(x, params.Ny - 1)] = tau_eff[idx(x, params.Ny - 2)];
+  }
 }
 
 void LBMSolver::collide() {
+  #pragma omp parallel for collapse(2) 
   for (int x = 0; x < params.Nx; x++) {
     for (int y = 0; y < params.Ny; y++) {
       int index = idx(x, y);
       double tau_local = tau_eff[index];
 
       double T_ref = 0.5 * (params.T_hot + params.T_cold);
-      // Bouyancy force F = beta * g * (T - T_ref) * 2
       double Fy = params.beta_g * (T[index] - T_ref); 
 
-      // collision momentum + buoyancy
       for (int i = 0; i < Q; i++) {
         double fi = f[fidx(i, x, y)];
         double fi_eq = computeFeq(i, rho[index], ux[index], uy[index]);
-        // Old way works with lower Ra numbers
-        //double Fi = w[i] * ey[i] * Fy / params.cs2;
-        // Guo forcing scheme for turbulent solutions
+        
         double ci_u = ey[i] * uy[index];
         double Fi = (1.0 - 1.0/(2.0 * tau_local)) * w[i] *
                     (ey[i] - uy[index]/params.cs2 + ci_u/(params.cs2 * params.cs2)) *
@@ -201,108 +199,118 @@ void LBMSolver::collide() {
 
         double f_new_val = fi - (1.0 / tau_local) * (fi - fi_eq) + Fi;
 
-        // Add Flux limiter for turbulent solutions
-        if (f_new_val < -1.0) f_new_val = -1.0;
-        if (f_new_val > 10.0) f_new_val = 10.0;
+        if (f_new_val < 0.0) f_new_val = 0.0;
+        if (f_new_val > 3.0) f_new_val = 3.0;
 
         f_new[fidx(i, x, y)] = f_new_val;
       }
 
-        // Collide temp 
+      double T_original = T[index];
+
       for (int i = 0; i < Q; i++) {
         double gi = g[fidx(i, x, y)];
         double gi_eq = computeGeq(i, T[index], ux[index], uy[index]);
-
-        // BGK collision g* = g - (1/tau_g)(g - g_eq) (Use for stabler Ra numbers)
-        //g_new[fidx(i, x, y)] = gi - (1.0 / params.tau_g) * (gi - gi_eq);
-
-        // Use flux limiter for turbulent Ra values
         double g_new_val = gi - (1.0 / params.tau_g) * (gi - gi_eq);
-
-        if (g_new_val < -1.0) g_new_val = -1.0;
-        if (g_new_val > 10.0) g_new_val = 10.0;
-
         g_new[fidx(i, x, y)] = g_new_val;
+      }
+      
+      double g_min = 1e10;
+      for (int i = 0; i < Q; i++) {
+        double g_val = g_new[fidx(i, x, y)];
+        if (g_val < g_min) g_min = g_val;
+      }
+
+      if (g_min < 0.0) {
+        double shift = -g_min + 1e-10;
+        
+        for (int i = 0; i < Q; i++) {
+          g_new[fidx(i, x, y)] += shift;
+        }
+        
+        double new_sum = 0.0;
+        for (int i = 0; i < Q; i++) {
+          new_sum += g_new[fidx(i, x, y)];
+        }
+        
+        if (new_sum > 1e-10) {
+          double scale = T_original / new_sum;
+          for (int i = 0; i < Q; i++) {
+            g_new[fidx(i, x, y)] *= scale;
+          }
+        }
+      }
+
+      for (int i = 0; i < Q; i++) {
+        if (g_new[fidx(i, x, y)] < 0.0) g_new[fidx(i, x, y)] = 0.0;
+        if (g_new[fidx(i, x, y)] > 5.0) g_new[fidx(i, x, y)] = 5.0;
       }
     }
   }
 }
 
 void LBMSolver::stream() {
-  // Stream distributions to neighboring nodes
+  #pragma omp parallel for collapse(2) schedule(static)
   for (int x = 0; x < params.Nx; x++) {
     for (int y = 0; y < params.Ny; y++) {
       for (int i = 0; i < Q; i++) {
-        // P.B.C
-        int x_new = (x + ex[i] + params.Nx) % params.Nx;
-        int y_new = (y + ey[i]);
+        int x_src = (x - ex[i] + params.Nx) % params.Nx;
+        int y_src = y - ey[i];
 
-        // Skip if streaming out of domain
-        if (y_new < 0 || y_new >= params.Ny) continue;
-
-        // Stream f(x + e_i*dt, t+dt) = f*(x, t)
-        f[fidx(i, x_new, y_new)] = f_new[fidx(i, x, y)];
-        g[fidx(i ,x_new, y_new)] = g_new[fidx(i ,x, y)];
+        if (y_src >= 0 && y_src < params.Ny) {
+          f[fidx(i, x, y)] = f_new[fidx(i, x_src, y_src)];
+          g[fidx(i, x, y)] = g_new[fidx(i, x_src, y_src)];
+        }
       }
     }
   }
 }
 
 void LBMSolver::applyBoundaryConditions() {
-  // bottom wall: hot , no slip
-  // top wall: cold, , no slip
-  // left and right: P.B.C.
   for (int x = 0; x < params.Nx; x++) {
     int y_bottom = 0;
     int idx_bottom = idx(x, y_bottom);
 
     T[idx_bottom] = params.T_hot;
-
     ux[idx_bottom] = 0.0;
     uy[idx_bottom] = 0.0;
 
-    // Bounce-back for momentum (no slip)
-    // directions pointing into wall bounce back
     f[fidx(3, x, y_bottom)] = f_new[fidx(4, x, y_bottom)];
     f[fidx(6, x, y_bottom)] = f_new[fidx(7, x, y_bottom)];
     f[fidx(5, x, y_bottom)] = f_new[fidx(8, x, y_bottom)];
 
-    // Temperature: set all distributions to hot equilibrium
     for (int i = 0; i < Q; i++) {
       g[fidx(i, x, y_bottom)] = computeGeq(i, params.T_hot, 0.0, 0.0);
+      g_new[fidx(i, x, y_bottom)] = computeGeq(i, params.T_hot, 0.0, 0.0);
     }
 
     int y_top = params.Ny - 1;
     int idx_top = idx(x, y_top);
+    T[idx_top] = params.T_cold;
+    ux[idx_top] = 0.0;
+    uy[idx_top] = 0.0;
 
-    ux[idx_top] = 0.0; uy[idx_top] = 0.0;
-
-    // Bounce-back for momentum (no slip)
     f[fidx(4, x, y_top)] = f_new[fidx(3, x, y_top)];
     f[fidx(8, x, y_top)] = f_new[fidx(5, x, y_top)];
     f[fidx(7, x, y_top)] = f_new[fidx(6, x, y_top)];
 
-    // Temperature: set all dist. to cold equil
     for (int i = 0; i < Q; i++) {
       g[fidx(i, x, y_top)] = computeGeq(i, params.T_cold, 0.0, 0.0);
+      g_new[fidx(i, x, y_top)] = computeGeq(i, params.T_cold, 0.0, 0.0);
     }
   }
 }
 
 void LBMSolver::computeVorticity() {
-  // omega = duy/dx - dux/dy
-  // use central diff
-  for (int x = 1; x < params.Nx; x++) {
+  #pragma omp parallel for collapse(2)
+  for (int x = 1; x < params.Nx - 1; x++) {
     for (int y = 1; y < params.Ny - 1; y++) {
       int index = idx(x, y);
       double duy_dx = (uy[idx(x + 1, y)] - uy[idx(x - 1, y)]) / 2.0;
       double dux_dy = (ux[idx(x, y + 1)] - ux[idx(x, y - 1)]) / 2.0;
-
       vorticity[index] = duy_dx - dux_dy;
     }
   }
 
-  // Boundaries set 0
   for (int x = 0; x < params.Nx; x++) {
     vorticity[idx(x, 0)] = 0.0;
     vorticity[idx(x, params.Ny - 1)] = 0.0;
@@ -315,16 +323,36 @@ void LBMSolver::computeVorticity() {
 
 void LBMSolver::step() {
   computeMacroscopic();
-
   computeSmagorinskyModel();
-
   collide();
-
   stream();
-
   applyBoundaryConditions();
-
   computeVorticity();
 
+  Nu_history.push_back(computeInstantNusselt());
+  if (Nu_history.size() > Nu_window) {
+    Nu_history.pop_front();
+  }
+
   current_step++;
+}
+
+double LBMSolver::computeInstantNusselt() const {
+  double alpha = params.alpha;
+  double dT_dy_sum = 0.0;
+  for (int x = 0; x < params.Nx; x++) {
+    dT_dy_sum += (T[idx(x, 1)] - T[idx(x, 0)]);
+  }
+  double dT_dy_avg = dT_dy_sum / params.Nx;
+  double q_actual = -alpha * dT_dy_avg;
+  double deltaT = params.T_hot - params.T_cold;
+  double q_ref = alpha * deltaT / params.Ny;
+  return q_actual / q_ref;
+}
+
+double LBMSolver::getTimeAveragedNusselt() const {
+  if (Nu_history.empty()) return 0.0;
+  double sum = 0.0;
+  for (double nu : Nu_history) sum += nu;
+  return sum / Nu_history.size();
 }

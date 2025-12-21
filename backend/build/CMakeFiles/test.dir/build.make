@@ -72,47 +72,32 @@ include CMakeFiles/test.dir/flags.make
 CMakeFiles/test.dir/codegen:
 .PHONY : CMakeFiles/test.dir/codegen
 
-CMakeFiles/test.dir/src/LBMSolver.cpp.o: CMakeFiles/test.dir/flags.make
-CMakeFiles/test.dir/src/LBMSolver.cpp.o: /Users/nathan/Desktop/RBSimulator/backend/src/LBMSolver.cpp
-CMakeFiles/test.dir/src/LBMSolver.cpp.o: CMakeFiles/test.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/test.dir/src/LBMSolver.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/test.dir/src/LBMSolver.cpp.o -MF CMakeFiles/test.dir/src/LBMSolver.cpp.o.d -o CMakeFiles/test.dir/src/LBMSolver.cpp.o -c /Users/nathan/Desktop/RBSimulator/backend/src/LBMSolver.cpp
+CMakeFiles/test.dir/src/turbulent_test.cpp.o: CMakeFiles/test.dir/flags.make
+CMakeFiles/test.dir/src/turbulent_test.cpp.o: /Users/nathan/Desktop/RBSimulator/backend/src/turbulent_test.cpp
+CMakeFiles/test.dir/src/turbulent_test.cpp.o: CMakeFiles/test.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/test.dir/src/turbulent_test.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/test.dir/src/turbulent_test.cpp.o -MF CMakeFiles/test.dir/src/turbulent_test.cpp.o.d -o CMakeFiles/test.dir/src/turbulent_test.cpp.o -c /Users/nathan/Desktop/RBSimulator/backend/src/turbulent_test.cpp
 
-CMakeFiles/test.dir/src/LBMSolver.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/test.dir/src/LBMSolver.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nathan/Desktop/RBSimulator/backend/src/LBMSolver.cpp > CMakeFiles/test.dir/src/LBMSolver.cpp.i
+CMakeFiles/test.dir/src/turbulent_test.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/test.dir/src/turbulent_test.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nathan/Desktop/RBSimulator/backend/src/turbulent_test.cpp > CMakeFiles/test.dir/src/turbulent_test.cpp.i
 
-CMakeFiles/test.dir/src/LBMSolver.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/test.dir/src/LBMSolver.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nathan/Desktop/RBSimulator/backend/src/LBMSolver.cpp -o CMakeFiles/test.dir/src/LBMSolver.cpp.s
-
-CMakeFiles/test.dir/src/test.cpp.o: CMakeFiles/test.dir/flags.make
-CMakeFiles/test.dir/src/test.cpp.o: /Users/nathan/Desktop/RBSimulator/backend/src/test.cpp
-CMakeFiles/test.dir/src/test.cpp.o: CMakeFiles/test.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/test.dir/src/test.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/test.dir/src/test.cpp.o -MF CMakeFiles/test.dir/src/test.cpp.o.d -o CMakeFiles/test.dir/src/test.cpp.o -c /Users/nathan/Desktop/RBSimulator/backend/src/test.cpp
-
-CMakeFiles/test.dir/src/test.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/test.dir/src/test.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nathan/Desktop/RBSimulator/backend/src/test.cpp > CMakeFiles/test.dir/src/test.cpp.i
-
-CMakeFiles/test.dir/src/test.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/test.dir/src/test.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nathan/Desktop/RBSimulator/backend/src/test.cpp -o CMakeFiles/test.dir/src/test.cpp.s
+CMakeFiles/test.dir/src/turbulent_test.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/test.dir/src/turbulent_test.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nathan/Desktop/RBSimulator/backend/src/turbulent_test.cpp -o CMakeFiles/test.dir/src/turbulent_test.cpp.s
 
 # Object files for target test
 test_OBJECTS = \
-"CMakeFiles/test.dir/src/LBMSolver.cpp.o" \
-"CMakeFiles/test.dir/src/test.cpp.o"
+"CMakeFiles/test.dir/src/turbulent_test.cpp.o"
 
 # External object files for target test
 test_EXTERNAL_OBJECTS =
 
-test: CMakeFiles/test.dir/src/LBMSolver.cpp.o
-test: CMakeFiles/test.dir/src/test.cpp.o
+test: CMakeFiles/test.dir/src/turbulent_test.cpp.o
 test: CMakeFiles/test.dir/build.make
+test: /opt/homebrew/opt/libomp/lib/libomp.dylib
 test: CMakeFiles/test.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable test"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable test"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/test.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

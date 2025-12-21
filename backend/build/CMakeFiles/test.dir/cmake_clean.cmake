@@ -1,8 +1,6 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/test.dir/src/LBMSolver.cpp.o"
-  "CMakeFiles/test.dir/src/LBMSolver.cpp.o.d"
-  "CMakeFiles/test.dir/src/test.cpp.o"
-  "CMakeFiles/test.dir/src/test.cpp.o.d"
+  "CMakeFiles/test.dir/src/turbulent_test.cpp.o"
+  "CMakeFiles/test.dir/src/turbulent_test.cpp.o.d"
   "test"
   "test.pdb"
 )

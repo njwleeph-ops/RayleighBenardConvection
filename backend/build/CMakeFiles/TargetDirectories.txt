@@ -1,3 +1,4 @@
-/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles/simulator.dir
+/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles/simulate.dir
+/Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles/test.dir
 /Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles/edit_cache.dir
 /Users/nathan/Desktop/RBSimulator/backend/build/CMakeFiles/rebuild_cache.dir

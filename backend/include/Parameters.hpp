@@ -16,6 +16,7 @@ struct Parameters {
   // Physical parameters (dimensionless)
   double Ra;      // Rayleigh number
   double Pr;     // Prandtly number
+  double max_velocity; // max velocity for limiter
 
   // Temperature boundary conditions for top and bottom (cold and hot respectively)
   double T_hot;
@@ -49,8 +50,10 @@ struct Parameters {
     Ny = 256;
 
     // Target Re = 10^6 corresponding to Ra ~ 10^12. For testing use smaller
-    Ra = 1e12;
-    Pr = 1.0;
+    Ra = 1e9;
+    Pr = 0.71;
+
+    max_velocity = (Ra < 1e10) ? 0.2 : 0.5;
 
     // Temperature
     T_hot = 1.0;
@@ -68,13 +71,13 @@ struct Parameters {
 
     // From Ra equation and Pr equation
     // Choose v and alpha to satisfy
-    //alpha = 0.01;         // Thermal diffusivity (Ra < 1e11)
-    alpha = 0.02;         // Thermal diffusivity (Ra >= 1e11)
+    alpha = 0.01;         // Thermal diffusivity (Ra < 1e11)
+    //alpha = 0.028;         // Thermal diffusivity (Ra >= 1e11)
     nu = Pr * alpha;      // Kinematic viscosity
 
     // Calculate buoyancy coefficient
     double Delta_T = T_hot - T_cold;
-    beta_g = (Ra * nu * alpha) / (Delta_T * H * H * H);
+    beta_g = (Ra * nu * alpha) / (Delta_T * H * H * H * dt * dt);
 
     // Realxation times from viscosity
     tau_f = nu / (cs2 * dt) + 0.5;      
@@ -85,12 +88,12 @@ struct Parameters {
     if (tau_g < 0.6) tau_g = 0.6;
 
     // LES parameters
-    //Cs = 0.17;            // Smagorinsky constant (Ra < 1e12)
-    Cs = 0.2;               // Adjusted Smagorinsky constant (Ra >= 1e12)
+    Cs = 0.17;            // Smagorinsky constant (Ra < 1e12)
+    //Cs = 0.12;               // Adjusted Smagorinsky constant (Ra >= 1e12)
     Delta = 1.0;          // Filter width = grid spacing
 
     // Time stepping
-    max_iterations = 100000;
+    max_iterations = 50000;
     out_interval = 100;
   }
 

@@ -4,9 +4,9 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = 
+CXX_INCLUDES = -I/opt/homebrew/opt/libomp/include -I/Users/nathan/Desktop/RBSimulator/backend/include
 
-CXX_FLAGSarm64 = -std=gnu++17 -arch arm64
+CXX_FLAGSarm64 =  -Xpreprocessor -fopenmp -O3 -march=native -ffast-math -DNDEBUG -std=gnu++17 -arch arm64
 
-CXX_FLAGS = -std=gnu++17 -arch arm64
+CXX_FLAGS =  -Xpreprocessor -fopenmp -O3 -march=native -ffast-math -DNDEBUG -std=gnu++17 -arch arm64
 
