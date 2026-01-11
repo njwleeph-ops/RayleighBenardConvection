@@ -129,19 +129,6 @@ simulate/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/build
 .PHONY : simulate/fast
 
-#=============================================================================
-# Target rules for targets named test
-
-# Build rule for target.
-test: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test
-.PHONY : test
-
-# fast build rule for target.
-test/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/build
-.PHONY : test/fast
-
 src/LBMSolver.o: src/LBMSolver.cpp.o
 .PHONY : src/LBMSolver.o
 
@@ -190,30 +177,6 @@ src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulate.dir/build.make CMakeFiles/simulate.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
 
-src/turbulent_test.o: src/turbulent_test.cpp.o
-.PHONY : src/turbulent_test.o
-
-# target to build an object file
-src/turbulent_test.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/src/turbulent_test.cpp.o
-.PHONY : src/turbulent_test.cpp.o
-
-src/turbulent_test.i: src/turbulent_test.cpp.i
-.PHONY : src/turbulent_test.i
-
-# target to preprocess a source file
-src/turbulent_test.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/src/turbulent_test.cpp.i
-.PHONY : src/turbulent_test.cpp.i
-
-src/turbulent_test.s: src/turbulent_test.cpp.s
-.PHONY : src/turbulent_test.s
-
-# target to generate assembly for a file
-src/turbulent_test.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/test.dir/build.make CMakeFiles/test.dir/src/turbulent_test.cpp.s
-.PHONY : src/turbulent_test.cpp.s
-
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -223,16 +186,12 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... simulate"
-	@echo "... test"
 	@echo "... src/LBMSolver.o"
 	@echo "... src/LBMSolver.i"
 	@echo "... src/LBMSolver.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
-	@echo "... src/turbulent_test.o"
-	@echo "... src/turbulent_test.i"
-	@echo "... src/turbulent_test.s"
 .PHONY : help
 
 
